@@ -1,0 +1,330 @@
+"""JSON-RPC 2.0 stdio Model Context Protocol (MCP) Server for OFAC Sanctions & Trade KYB Radar."""
+
+from __future__ import annotations
+
+import json
+import sys
+from pathlib import Path
+from typing import Any, Dict, IO, List, Mapping, Optional
+
+from src import __version__
+from src.engine import SanctionsRadarEngine
+from src.models import ScreeningConfig
+from src.sources import get_supported_sources_catalog
+
+MCP_PROTOCOL_VERSION: str = "2024-11-05"
+PACKAGE_ROOT: Path = Path(__file__).resolve().parent.parent
+
+
+def _load_pricing_plan() -> Dict[str, Any]:
+    plan_path = PACKAGE_ROOT / ".actor" / "pay_per_event_plan.json"
+    if plan_path.is_file():
+        return json.loads(plan_path.read_text(encoding="utf-8"))
+    return {"pricingModel": "PAY_PER_EVENT", "events": []}
+
+
+TOOL_DEFINITIONS: List[Dict[str, Any]] = [
+    {
+        "name": "screen_entities",
+        "description": (
+            "Screen corporate, vessel, or aircraft entities against live official US Treasury "
+            "OFAC SDN, OFAC Consolidated Non-SDN, and US Trade.gov Consolidated Screening Lists "
+            "(BIS Entity List, DPL, UVL, MEU, State ITAR) using exact and fuzzy Jaro-Winkler / "
+            "Levenshtein matching with KYB risk tiering and Zero-PII enforcement."
+        ),
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "entities": {
+                    "type": "array",
+                    "items": {"type": "string"},
+                    "description": "Corporate, vessel, or aircraft entity names to screen.",
+                },
+                "sources": {
+                    "type": "array",
+                    "items": {"type": "string"},
+                    "description": "Subset of ['ofac_sdn', 'ofac_cons', 'us_trade_csl'].",
+                },
+                "entity_types": {
+                    "type": "array",
+                    "items": {"type": "string"},
+                    "description": "Subset of ['entity', 'vessel', 'aircraft'].",
+                },
+                "include_aliases": {
+                    "type": "boolean",
+                    "description": "Also load official OFAC ALT/CONS_ALT alias lists.",
+                    "default": True,
+                },
+                "countries": {
+                    "type": "array",
+                    "items": {"type": "string"},
+                    "description": "Optional country/jurisdiction filters.",
+                },
+                "programs": {
+                    "type": "array",
+                    "items": {"type": "string"},
+                    "description": "Optional sanctions program filters.",
+                },
+                "min_similarity": {
+                    "type": "number",
+                    "description": "Minimum fuzzy composite similarity threshold (0.50-1.00).",
+                    "default": 0.82,
+                },
+                "max_matches_per_entity": {
+                    "type": "integer",
+                    "description": "Maximum ranked hits per screened entity (1-50).",
+                    "default": 10,
+                },
+                "max_budget_usd": {
+                    "type": "number",
+                    "description": "Optional finite PPE budget cap in USD.",
+                },
+            },
+            "required": ["entities"],
+        },
+    },
+    {
+        "name": "generate_compliance_audit_brief",
+        "description": (
+            "Screen corporate/vessel entities and generate an audit-ready Markdown "
+            "COMPLIANCE_AUDIT_BRIEF.md report with risk dispositions, Jaro-Winkler/Levenshtein "
+            "evidence, and official source citations."
+        ),
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "entities": {
+                    "type": "array",
+                    "items": {"type": "string"},
+                    "description": "Corporate, vessel, or aircraft entity names to screen.",
+                },
+                "sources": {
+                    "type": "array",
+                    "items": {"type": "string"},
+                    "description": "Subset of ['ofac_sdn', 'ofac_cons', 'us_trade_csl'].",
+                },
+                "min_similarity": {"type": "number", "default": 0.82},
+                "max_matches_per_entity": {"type": "integer", "default": 10},
+                "include_aliases": {"type": "boolean", "default": True},
+            },
+            "required": ["entities"],
+        },
+    },
+    {
+        "name": "list_supported_sources",
+        "description": (
+            "List official free public OFAC and US Trade.gov sanctions/export-control lists "
+            "supported by this server, including endpoints, coverage, and Zero-PII KYB policy."
+        ),
+        "inputSchema": {
+            "type": "object",
+            "properties": {},
+        },
+    },
+]
+
+
+RESOURCE_DEFINITIONS: List[Dict[str, Any]] = [
+    {
+        "uri": "sanctions-kyb://sources",
+        "name": "Supported Official Sanctions & Trade Lists",
+        "description": "Official US Treasury OFAC & Trade.gov catalog and Zero-PII KYB compliance policy.",
+        "mimeType": "application/json",
+    },
+    {
+        "uri": "sanctions-kyb://pricing",
+        "name": "Pay-Per-Event Pricing Plan",
+        "description": "Apify Pay-Per-Event (PPE) event definitions and micro-USD rates.",
+        "mimeType": "application/json",
+    },
+]
+
+
+class SanctionsKybMcpServer:
+    """Stateless JSON-RPC 2.0 MCP server wrapping SanctionsRadarEngine."""
+
+    def __init__(self, engine: Optional[SanctionsRadarEngine] = None) -> None:
+        self._engine = engine or SanctionsRadarEngine()
+
+    def handle_request(self, request: Mapping[str, Any]) -> Optional[Dict[str, Any]]:
+        """Process a single JSON-RPC 2.0 request object and return a response dict (or None for notifications)."""
+        if not isinstance(request, Mapping):
+            return self._error(None, -32600, "Invalid Request: expected JSON object.")
+
+        req_id = request.get("id")
+        method = request.get("method")
+        params = request.get("params") if isinstance(request.get("params"), Mapping) else {}
+
+        if not isinstance(method, str) or not method:
+            return self._error(req_id, -32600, "Invalid Request: missing method.")
+
+        if method.startswith("notifications/"):
+            return None
+
+        if method == "initialize":
+            return self._result(
+                req_id,
+                {
+                    "protocolVersion": MCP_PROTOCOL_VERSION,
+                    "capabilities": {
+                        "tools": {"listChanged": False},
+                        "resources": {"subscribe": False, "listChanged": False},
+                    },
+                    "serverInfo": {
+                        "name": "ofac-sanctions-kyb-radar-mcp",
+                        "version": __version__,
+                    },
+                },
+            )
+
+        if method == "ping":
+            return self._result(req_id, {})
+
+        if method == "tools/list":
+            return self._result(req_id, {"tools": TOOL_DEFINITIONS})
+
+        if method == "tools/call":
+            return self._handle_tool_call(req_id, params)
+
+        if method == "resources/list":
+            return self._result(req_id, {"resources": RESOURCE_DEFINITIONS})
+
+        if method == "resources/read":
+            return self._handle_resource_read(req_id, params)
+
+        return self._error(req_id, -32601, f"Method not found: {method}")
+
+    def _handle_tool_call(
+        self, req_id: Any, params: Mapping[str, Any]
+    ) -> Dict[str, Any]:
+        tool_name = str(params.get("name") or "").strip()
+        arguments = params.get("arguments")
+        if arguments is None:
+            arguments = {}
+        if not isinstance(arguments, Mapping):
+            return self._error(req_id, -32602, "Tool arguments must be a JSON object.")
+
+        if tool_name == "list_supported_sources":
+            payload = {"sources": get_supported_sources_catalog()}
+            return self._result(
+                req_id,
+                {
+                    "content": [
+                        {
+                            "type": "text",
+                            "text": json.dumps(payload, indent=2, ensure_ascii=True),
+                        }
+                    ],
+                    "structuredContent": payload,
+                    "isError": False,
+                },
+            )
+
+        if tool_name == "screen_entities":
+            config = ScreeningConfig.from_input(arguments)
+            result = self._engine.run(config)
+            summary = result.to_summary_dict()
+            return self._result(
+                req_id,
+                {
+                    "content": [
+                        {
+                            "type": "text",
+                            "text": json.dumps(summary, indent=2, ensure_ascii=True),
+                        }
+                    ],
+                    "structuredContent": summary,
+                    "isError": False,
+                },
+            )
+
+        if tool_name == "generate_compliance_audit_brief":
+            config = ScreeningConfig.from_input(arguments)
+            result = self._engine.run(config)
+            return self._result(
+                req_id,
+                {
+                    "content": [{"type": "text", "text": result.markdown_brief}],
+                    "structuredContent": {
+                        "run_timestamp": result.run_timestamp,
+                        "total_entities_screened": result.total_entities_screened,
+                        "total_hits": result.total_hits,
+                        "risk_breakdown": result.risk_breakdown,
+                        "billing": result.billing,
+                        "markdown_brief": result.markdown_brief,
+                    },
+                    "isError": False,
+                },
+            )
+
+        return self._error(req_id, -32602, f"Unknown tool: {tool_name}")
+
+    def _handle_resource_read(
+        self, req_id: Any, params: Mapping[str, Any]
+    ) -> Dict[str, Any]:
+        uri = str(params.get("uri") or "").strip()
+        if uri == "sanctions-kyb://sources":
+            text = json.dumps(get_supported_sources_catalog(), indent=2, ensure_ascii=True)
+            return self._result(
+                req_id,
+                {
+                    "contents": [
+                        {"uri": uri, "mimeType": "application/json", "text": text}
+                    ]
+                },
+            )
+        if uri == "sanctions-kyb://pricing":
+            text = json.dumps(_load_pricing_plan(), indent=2, ensure_ascii=True)
+            return self._result(
+                req_id,
+                {
+                    "contents": [
+                        {"uri": uri, "mimeType": "application/json", "text": text}
+                    ]
+                },
+            )
+        return self._error(req_id, -32602, f"Unknown resource URI: {uri}")
+
+    def serve_stdio(
+        self,
+        stdin: Optional[IO[str]] = None,
+        stdout: Optional[IO[str]] = None,
+    ) -> None:
+        """Serve newline-delimited JSON-RPC 2.0 MCP traffic over stdio."""
+        in_stream = stdin or sys.stdin
+        out_stream = stdout or sys.stdout
+
+        for raw_line in in_stream:
+            line = raw_line.strip()
+            if not line:
+                continue
+            try:
+                request = json.loads(line)
+            except json.JSONDecodeError as exc:
+                resp = self._error(None, -32700, f"Parse error: {exc}")
+                out_stream.write(json.dumps(resp, ensure_ascii=True) + "\n")
+                out_stream.flush()
+                continue
+
+            response = self.handle_request(request)
+            if response is not None:
+                out_stream.write(json.dumps(response, ensure_ascii=True) + "\n")
+                out_stream.flush()
+
+    @staticmethod
+    def _result(req_id: Any, result: Dict[str, Any]) -> Dict[str, Any]:
+        return {"jsonrpc": "2.0", "id": req_id, "result": result}
+
+    @staticmethod
+    def _error(req_id: Any, code: int, message: str) -> Dict[str, Any]:
+        return {
+            "jsonrpc": "2.0",
+            "id": req_id,
+            "error": {"code": code, "message": message},
+        }
+
+
+def run_mcp_stdio(engine: Optional[SanctionsRadarEngine] = None) -> int:
+    server = SanctionsKybMcpServer(engine=engine)
+    server.serve_stdio()
+    return 0

@@ -1,0 +1,98 @@
+{
+  "actorSpecification": 1,
+  "fields": {},
+  "views": {
+    "overview": {
+      "title": "KYB Sanctions & Trade Compliance Screening Findings",
+      "transformation": {
+        "fields": [
+          "queried_entity",
+          "risk_tier",
+          "recommended_action",
+          "composite_score",
+          "match_type",
+          "jaro_winkler_score",
+          "levenshtein_score",
+          "matched_name",
+          "matched_on",
+          "list_code",
+          "source_name",
+          "entity_id",
+          "entity_type",
+          "programs",
+          "country",
+          "official_url"
+        ]
+      },
+      "display": {
+        "component": "table",
+        "properties": {
+          "queried_entity": {
+            "label": "Queried Entity",
+            "format": "text"
+          },
+          "risk_tier": {
+            "label": "Risk Tier",
+            "format": "text"
+          },
+          "recommended_action": {
+            "label": "Action",
+            "format": "text"
+          },
+          "composite_score": {
+            "label": "Score (%)",
+            "format": "number"
+          },
+          "match_type": {
+            "label": "Match Type",
+            "format": "text"
+          },
+          "jaro_winkler_score": {
+            "label": "Jaro-Winkler",
+            "format": "number"
+          },
+          "levenshtein_score": {
+            "label": "Levenshtein",
+            "format": "number"
+          },
+          "matched_name": {
+            "label": "Matched List Entity",
+            "format": "text"
+          },
+          "matched_on": {
+            "label": "Matched Surface",
+            "format": "text"
+          },
+          "list_code": {
+            "label": "List",
+            "format": "text"
+          },
+          "source_name": {
+            "label": "Source Authority",
+            "format": "text"
+          },
+          "entity_id": {
+            "label": "List ID",
+            "format": "text"
+          },
+          "entity_type": {
+            "label": "Entity Type",
+            "format": "text"
+          },
+          "programs": {
+            "label": "Programs",
+            "format": "array"
+          },
+          "country": {
+            "label": "Country / Flag",
+            "format": "text"
+          },
+          "official_url": {
+            "label": "Official Reference",
+            "format": "link"
+          }
+        }
+      }
+    }
+  }
+}

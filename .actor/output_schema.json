@@ -1,0 +1,22 @@
+{
+  "actorOutputSchemaVersion": 1,
+  "title": "OFAC Sanctions & Trade Compliance KYB Radar Output",
+  "type": "object",
+  "properties": {
+    "summary": {
+      "type": "string",
+      "title": "Run Summary (JSON)",
+      "template": "{{links.apiDefaultKeyValueStoreUrl}}/records/OUTPUT"
+    },
+    "brief": {
+      "type": "string",
+      "title": "KYB Sanctions Compliance Audit Brief (Markdown)",
+      "template": "{{links.apiDefaultKeyValueStoreUrl}}/records/COMPLIANCE_AUDIT_BRIEF.md"
+    },
+    "findings": {
+      "type": "string",
+      "title": "KYB Screening Findings Dataset",
+      "template": "{{links.apiDefaultDatasetUrl}}/items"
+    }
+  }
+}

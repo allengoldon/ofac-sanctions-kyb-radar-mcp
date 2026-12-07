@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "currency": "USD",
+  "pricingModel": "PAY_PER_EVENT",
+  "events": [
+    {
+      "eventName": "apify-actor-start",
+      "title": "Actor Run Start",
+      "description": "Charged once when an OFAC Sanctions & Trade Compliance KYB Radar run initializes.",
+      "priceUsd": 0.005,
+      "priceMicroUsd": 5000
+    },
+    {
+      "eventName": "sanctions-list-sync",
+      "title": "Official Sanctions List Sync",
+      "description": "Charged per official public sanctions or trade compliance list source fetched and indexed (OFAC SDN, OFAC Non-SDN Consolidated, or US Trade.gov Consolidated Screening List).",
+      "priceUsd": 0.01,
+      "priceMicroUsd": 10000
+    },
+    {
+      "eventName": "kyb-entity-screened",
+      "title": "KYB Entity Screened",
+      "description": "Charged per corporate, vessel, or aircraft entity screened and dispositioned against indexed official sanctions lists.",
+      "priceUsd": 0.004,
+      "priceMicroUsd": 4000
+    }
+  ]
+}

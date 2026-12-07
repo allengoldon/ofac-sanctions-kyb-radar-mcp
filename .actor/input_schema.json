@@ -1,0 +1,115 @@
+{
+  "title": "OFAC Sanctions & Trade Compliance KYB Radar Input",
+  "description": "Screen corporate, vessel, and aircraft entities against official US Treasury OFAC SDN, OFAC Non-SDN Consolidated, and US Trade.gov Consolidated Screening Lists (BIS Entity List, DPL, UVL, MEU, State ITAR).",
+  "type": "object",
+  "schemaVersion": 1,
+  "properties": {
+    "entities": {
+      "title": "Entities to Screen (KYB)",
+      "type": "array",
+      "description": "List of corporate, organization, vessel, or aircraft names to screen against official sanctions and trade restriction lists (B2B KYB entity screening only; no personal PII screening).",
+      "editor": "stringList",
+      "default": [
+        "Aerocaribbean Airlines",
+        "Gazprom Neft",
+        "Acme Global Logistics LLC"
+      ],
+      "prefill": [
+        "Aerocaribbean Airlines",
+        "Gazprom Neft",
+        "Acme Global Logistics LLC"
+      ]
+    },
+    "sources": {
+      "title": "Official Sanctions & Trade Lists",
+      "type": "array",
+      "description": "Official public screening feeds to synchronize: ofac_sdn (US Treasury OFAC SDN), ofac_cons (OFAC Non-SDN Consolidated), and us_trade_csl (US Trade.gov Consolidated Screening List covering BIS Entity List, DPL, UVL, MEU, State ITAR).",
+      "editor": "stringList",
+      "default": [
+        "ofac_sdn",
+        "ofac_cons",
+        "us_trade_csl"
+      ],
+      "prefill": [
+        "ofac_sdn",
+        "ofac_cons",
+        "us_trade_csl"
+      ]
+    },
+    "entityTypes": {
+      "title": "Allowed B2B Entity Types",
+      "type": "array",
+      "description": "Non-individual KYB entity types to index and match. Supported values: entity (corporations/organizations), vessel, aircraft.",
+      "editor": "stringList",
+      "default": [
+        "entity",
+        "vessel",
+        "aircraft"
+      ],
+      "prefill": [
+        "entity",
+        "vessel",
+        "aircraft"
+      ]
+    },
+    "includeAliases": {
+      "title": "Include Official AKAs / Aliases",
+      "type": "boolean",
+      "description": "When enabled, also loads OFAC ALT/CONS_ALT alias feeds and Trade.gov alt_names for stronger fuzzy and alias detection.",
+      "editor": "checkbox",
+      "default": true
+    },
+    "countries": {
+      "title": "Country / Jurisdiction Filter (Optional)",
+      "type": "array",
+      "description": "Optional country or vessel-flag filter to narrow matched sanctions records (for example: Russia, Iran, Cuba, China). Leave empty for global screening.",
+      "editor": "stringList",
+      "default": [],
+      "prefill": []
+    },
+    "programs": {
+      "title": "Sanctions Program Filter (Optional)",
+      "type": "array",
+      "description": "Optional sanctions program filter (for example: RUSSIA-EO14024, IRAN, CUBA, SDGT, BIS). Leave empty to screen all programs.",
+      "editor": "stringList",
+      "default": [],
+      "prefill": []
+    },
+    "minSimilarityPct": {
+      "title": "Minimum Fuzzy Match Score (%)",
+      "type": "integer",
+      "description": "Minimum composite similarity threshold (50-100%) using Jaro-Winkler, Levenshtein, and token overlap.",
+      "editor": "number",
+      "default": 82,
+      "prefill": 82,
+      "minimum": 50,
+      "maximum": 100
+    },
+    "maxMatchesPerEntity": {
+      "title": "Max Matches Per Entity",
+      "type": "integer",
+      "description": "Maximum ranked sanctions list matches returned per screened entity.",
+      "editor": "number",
+      "default": 10,
+      "prefill": 10,
+      "minimum": 1,
+      "maximum": 50
+    },
+    "includeClearInDataset": {
+      "title": "Emit CLEAR Dispositions to Dataset",
+      "type": "boolean",
+      "description": "When enabled, writes a CLEAR audit record to the Dataset for screened entities with zero hits so compliance pipelines maintain 100% entity coverage.",
+      "editor": "checkbox",
+      "default": true
+    },
+    "maxBudgetCents": {
+      "title": "Optional Budget Cap (USD Cents)",
+      "type": "integer",
+      "description": "Optional soft budget cap in US cents (for example: 25 means $0.25). Leave at 0 to inherit Apify platform spending limits.",
+      "editor": "number",
+      "default": 0,
+      "minimum": 0
+    }
+  },
+  "required": []
+}
