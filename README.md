@@ -125,3 +125,13 @@ Example MCP client configuration (Claude Desktop / Cursor / Windsurf):
 ```bash
 python3 -B -m unittest discover -s tests -v
 ```
+
+---
+
+## Hosted Cloud MCP & Companion DevPulse Labs Tools
+
+- **Local Zero-Dependency Stdio MCP (Available Now):** Run immediately with Python 3.9+ stdlib (`python3 -B -m src.main --mcp`) — no API keys or Apify account required.
+- **Apify Store & Hosted MCP Rollout:** Published under [DevPulse Labs (`devpulse_labs`)](https://apify.com/devpulse_labs); once the Store listing completes rollout, the hosted MCP endpoint activates at [`https://mcp.apify.com/?actors=devpulse_labs/ofac-sanctions-kyb-radar-mcp`](https://mcp.apify.com/?actors=devpulse_labs/ofac-sanctions-kyb-radar-mcp).
+- **Build Your Own Hardened MCP Servers:** [**MCP Server & AI Agent Guardrail Production Starter Kit (`$29` Starter / `$49` Pro)**](https://havsoul.gumroad.com/l/mcp-production-starter-kit) — 5 Python stdlib & TypeScript ESM `stdio` + Streamable HTTP templates with SSRF DNS-pinning, token-bucket rate limiting, prompt-injection quarantine, and micro-USD budget circuit breakers.
+- **Clip Web Tables & Technical Docs Offline:** [**Web Table & Docs Clipper Pro (`$19` Personal / `$49` Team)**](https://havsoul.gumroad.com/l/web-table-docs-clipper-pro) — 100% client-side Chrome extension (`connect-src 'none'`) exporting HTML tables (`colspan`/`rowspan`) & docs to GFM Markdown, deduplicated JSON, and Excel-safe UTF-8 CSV.
+- **Full Ecosystem Hub:** Explore all 9 MCP servers, 4 Gumroad packs, and 5 zero-upload browser tools at [github.com/allengoldon](https://github.com/allengoldon).
