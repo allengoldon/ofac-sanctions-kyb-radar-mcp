@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ofac-sanctions-kyb-radar-mcp"
+version = "0.1.0"
+description = "OFAC SDN, Non-SDN Consolidated, and Trade.gov CSL sanctions and trade compliance KYB screening CLI and JSON-RPC 2.0 MCP server."
+readme = "README.md"
+requires-python = ">=3.9"
+authors = [{name = "DevPulse Labs"}]
+keywords = ["mcp", "model-context-protocol", "ofac", "sanctions", "kyb", "trade-compliance", "apify"]
+dependencies = []
+
+[project.optional-dependencies]
+apify = ["apify>=2.0.0,<5.0.0"]
+
+[project.urls]
+Homepage = "https://apify.com/devpulse_labs/ofac-sanctions-kyb-radar-mcp"
+Repository = "https://github.com/allengoldon/ofac-sanctions-kyb-radar-mcp"
+
+[project.scripts]
+ofac-sanctions-kyb-radar-mcp = "src.main:main"
+ofac-sanctions-kyb-radar-mcp-server = "src.mcp_server:run_mcp_stdio"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["src*"]
