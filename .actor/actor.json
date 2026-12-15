@@ -13,5 +13,14 @@
   "storages": {
     "dataset": "./dataset_schema.json"
   },
-  "dockerfile": "../Dockerfile"
+  "dockerfile": "../Dockerfile",
+  "seoTitle": "OFAC Sanctions, BIS & Trade KYB Screening MCP",
+  "seoDescription": "Zero-config KYB sanctions screening MCP against official US Treasury OFAC SDN, Consolidated, and Trade.gov BIS lists with fuzzy matching. No API keys.",
+  "categories": [
+    "MCP_SERVER",
+    "BUSINESS",
+    "DEVELOPER_TOOLS",
+    "AI"
+  ],
+  "readme": "../README.md"
 }
