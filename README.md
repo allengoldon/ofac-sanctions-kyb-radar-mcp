@@ -1,5 +1,7 @@
 # OFAC Sanctions & Trade Compliance KYB Radar MCP
 
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-allengoldon-ofac-sanctions-kyb-radar-mcp-d3b141ff/badge.svg)](https://www.tensorblock.co/mcp/servers/github-allengoldon-ofac-sanctions-kyb-radar-mcp-d3b141ff)
+
 Screen corporate, vessel, and aircraft entities against official **U.S. Treasury OFAC** and **U.S. Department of Commerce / Trade.gov** sanctions and export-control lists from a single Apify Actor, standalone Python CLI, or **Model Context Protocol (MCP)** stdio server.
 
 > **Run 24×7 Hosted or Upgrade Your Workflow:**
