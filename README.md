@@ -4,7 +4,7 @@ Screen corporate, vessel, and aircraft entities against official **U.S. Treasury
 
 > **Run 24×7 Hosted or Upgrade Your Workflow:**
 > - **Run Hosted on Apify Store / Cloud MCP:** [Apify Store (`devpulse_labs/ofac-sanctions-kyb-radar-mcp`)](https://apify.com/devpulse_labs/ofac-sanctions-kyb-radar-mcp) · [One-Click Hosted MCP (`mcp.apify.com`)](https://mcp.apify.com/?actors=devpulse_labs/ofac-sanctions-kyb-radar-mcp) · [GitHub Source](https://github.com/allengoldon/ofac-sanctions-kyb-radar-mcp)
-> - **Need Audit-Ready White-Label HTML/PDF Compliance Dossiers + 40-Question SOC 2 / KYB Pack?** → [**DevSecOps & Vendor KYB Evidence Pack ($29 Solo / $59 Team)**](https://havsoul.gumroad.com/l/devsecops-evidence-pack) · [**Interactive White-Label Dossier Preview (`Cmd/Ctrl+P` → PDF)**](https://allengoldon.github.io/previews/devsecops-compliance-dossier.html)
+> - **Need Audit-Ready White-Label HTML/PDF KYB & Regulatory Dossiers?** → [**DevSecOps & Vendor KYB Pack ($29/$59)**](https://havsoul.gumroad.com/l/devsecops-evidence-pack) ([Preview](https://allengoldon.github.io/previews/devsecops-compliance-dossier.html)) · [**US Regulatory SEC/OFAC Pack ($49/$99)**](https://havsoul.gumroad.com/l/us-regulatory-sec-federal-register-pack) ([Preview](https://allengoldon.github.io/previews/us-regulatory-sec-federal-register-dossier.html))
 > - **Get All 10+ Engineering, GEO, DevSecOps & MCP Kits (Save 60%+):** → [**DevPulse All-Access Bundle ($99 Solo / $149 Team)**](https://havsoul.gumroad.com/l/devpulse-all-access-bundle)
 > - **Enforce Automated GitHub CI/CD PR Blocking Gates:** → [**DevPulse AI-Ready PR Gate (GitHub Marketplace)**](https://github.com/marketplace/actions/devpulse-ai-ready-pr-gate)
 
