@@ -2,13 +2,15 @@
 
 from __future__ import annotations
 
+import gzip
 import io
 import sys
+import time
 import unittest
 import urllib.error
 import urllib.request
 from pathlib import Path
-from typing import Any, List
+from typing import Any, Dict, List, Optional
 
 _PROJECT_ROOT = str(Path(__file__).resolve().parent.parent)
 if _PROJECT_ROOT not in sys.path:
@@ -23,9 +25,15 @@ from src.fetcher import (
 
 
 class _DummyResponse:
-    def __init__(self, payload: bytes, status: int = 200) -> None:
+    def __init__(
+        self,
+        payload: bytes,
+        status: int = 200,
+        headers: Optional[Dict[str, str]] = None,
+    ) -> None:
         self._buf = io.BytesIO(payload)
         self.status = status
+        self.headers = headers or {}
 
     def read(self, amt: int = -1) -> bytes:
         return self._buf.read(amt)
@@ -187,6 +195,69 @@ class TestSafeHttpFetcher(unittest.TestCase):
         )
         with self.assertRaises(FetchError):
             capped_fetcher.get_text("https://www.treasury.gov/ofac/downloads/sdn.csv")
+
+    def test_decompresses_gzip_and_blocks_zip_bomb(self) -> None:
+        plain = b'\xef\xbb\xbf36,"AEROCARIBBEAN AIRLINES",-0- ,"CUBA"\r\n'
+        gz_payload = gzip.compress(plain)
+        opener_ok = _MockOpener(
+            [_DummyResponse(gz_payload, headers={"Content-Encoding": "gzip"})]
+        )
+        fetcher = SafeHttpFetcher(
+            max_retries=0,
+            max_response_bytes=4096,
+            dns_resolver=lambda host, port: ["52.22.10.5"],
+            opener_factory=lambda: opener_ok,
+        )
+        text = fetcher.get_text("https://www.treasury.gov/ofac/downloads/sdn.csv")
+        self.assertTrue(text.startswith('36,"AEROCARIBBEAN AIRLINES"'))
+
+        bomb = gzip.compress(b"A" * 10000)
+        self.assertLess(len(bomb), 1024)
+        opener_bomb = _MockOpener(
+            [_DummyResponse(bomb, headers={"Content-Encoding": "gzip"})]
+        )
+        capped_fetcher = SafeHttpFetcher(
+            max_retries=0,
+            max_response_bytes=1024,
+            dns_resolver=lambda host, port: ["52.22.10.5"],
+            opener_factory=lambda: opener_bomb,
+        )
+        with self.assertRaises(FetchError):
+            capped_fetcher.get_text("https://www.treasury.gov/ofac/downloads/sdn.csv")
+
+    def test_ofac_sdn_fetches_primary_and_alt_concurrently(self) -> None:
+        from src.models import ScreeningConfig
+        from src.sources import OFAC_ALT_CSV_URL, OFAC_SDN_CSV_URL, fetch_source_records
+
+        sdn_csv = '36,"AEROCARIBBEAN AIRLINES",-0- ,"CUBA"\r\n'
+        alt_csv = '36,100,"a.k.a.","AERO CARIBBEAN"\r\n'
+
+        def slow_fetch(url: str) -> str:
+            time.sleep(0.08)
+            if url == OFAC_SDN_CSV_URL:
+                return sdn_csv
+            if url == OFAC_ALT_CSV_URL:
+                return alt_csv
+            raise AssertionError(f"Unexpected URL: {url}")
+
+        cfg = ScreeningConfig(entities=("Aero",), sources=("ofac_sdn",), include_aliases=True)
+        t0 = time.monotonic()
+        records, raw_count, aliases_attached = fetch_source_records("ofac_sdn", cfg, slow_fetch)
+        elapsed = time.monotonic() - t0
+        self.assertEqual(raw_count, 1)
+        self.assertEqual(aliases_attached, 1)
+        self.assertEqual(records[0].aliases, ["AERO CARIBBEAN"])
+        self.assertLess(elapsed, 0.145)
+
+        def failing_alt_fetch(url: str) -> str:
+            if url == OFAC_SDN_CSV_URL:
+                return sdn_csv
+            raise FetchError("ALT feed timeout")
+
+        records2, raw2, aliases2 = fetch_source_records("ofac_sdn", cfg, failing_alt_fetch)
+        self.assertEqual(raw2, 1)
+        self.assertEqual(aliases2, 0)
+        self.assertEqual(records2[0].primary_name, "AEROCARIBBEAN AIRLINES")
 
 
 if __name__ == "__main__":

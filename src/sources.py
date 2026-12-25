@@ -5,6 +5,7 @@ from __future__ import annotations
 import csv
 import io
 import re
+from concurrent.futures import ThreadPoolExecutor
 from typing import Any, Callable, Dict, List, Mapping, Optional, Sequence, Tuple
 
 from src.models import SOURCE_LABELS, SanctionsRecord, ScreeningConfig
@@ -344,6 +345,29 @@ def record_matches_filters(
     return True
 
 
+def _fetch_primary_and_aliases(
+    primary_url: str,
+    alt_url: str,
+    include_aliases: bool,
+    fetch_text: Callable[[str], str],
+) -> Tuple[str, Dict[str, List[str]]]:
+    """Fetch primary OFAC CSV and optional ALT CSV concurrently with non-fatal ALT fallback."""
+    if not include_aliases:
+        return fetch_text(primary_url), {}
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        primary_future = pool.submit(fetch_text, primary_url)
+        alt_future = pool.submit(fetch_text, alt_url)
+        primary_text = primary_future.result()
+        try:
+            alt_text = alt_future.result()
+            aliases = parse_ofac_alt_csv(alt_text)
+        except Exception:
+            # Non-fatal fallback: continue with primary names if ALT feed fails transiently.
+            aliases = {}
+    return primary_text, aliases
+
+
 def fetch_source_records(
     source_id: str,
     config: ScreeningConfig,
@@ -351,15 +375,12 @@ def fetch_source_records(
 ) -> Tuple[List[SanctionsRecord], int, int]:
     """Download and parse records for a single official sanctions/trade list source."""
     if source_id == "ofac_sdn":
-        aliases: Dict[str, List[str]] = {}
-        if config.include_aliases:
-            try:
-                alt_text = fetch_text(OFAC_ALT_CSV_URL)
-                aliases = parse_ofac_alt_csv(alt_text)
-            except Exception:
-                # Non-fatal fallback: continue with primary SDN names if ALT feed fails transiently.
-                aliases = {}
-        sdn_text = fetch_text(OFAC_SDN_CSV_URL)
+        sdn_text, aliases = _fetch_primary_and_aliases(
+            OFAC_SDN_CSV_URL,
+            OFAC_ALT_CSV_URL,
+            config.include_aliases,
+            fetch_text,
+        )
         return parse_ofac_primary_csv(
             sdn_text,
             source_id="ofac_sdn",
@@ -369,14 +390,12 @@ def fetch_source_records(
         )
 
     if source_id == "ofac_cons":
-        aliases = {}
-        if config.include_aliases:
-            try:
-                alt_text = fetch_text(OFAC_CONS_ALT_CSV_URL)
-                aliases = parse_ofac_alt_csv(alt_text)
-            except Exception:
-                aliases = {}
-        cons_text = fetch_text(OFAC_CONS_PRIM_CSV_URL)
+        cons_text, aliases = _fetch_primary_and_aliases(
+            OFAC_CONS_PRIM_CSV_URL,
+            OFAC_CONS_ALT_CSV_URL,
+            config.include_aliases,
+            fetch_text,
+        )
         return parse_ofac_primary_csv(
             cons_text,
             source_id="ofac_cons",
