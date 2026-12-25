@@ -1,20 +1,18 @@
-# OFAC Sanctions & Trade Compliance KYB Radar MCP
+# OFAC Sanctions & Global Trade Compliance KYB Radar MCP
 
-Screen corporate, vessel, and aircraft entities against official **U.S. Treasury OFAC** and **U.S. Department of Commerce / Trade.gov** sanctions and export-control lists from a single Apify Actor, standalone Python CLI, or **Model Context Protocol (MCP)** stdio server.
+**Screen corporate, vessel, and aircraft entities against official US Treasury OFAC SDN, Non-SDN Consolidated, and Trade.gov BIS/ITAR lists with fuzzy matching and Zero-PII governance — zero API keys, zero scraping.**
 
-> **Run 24×7 Hosted or Upgrade Your Workflow:**
-> - **Run Hosted on Apify Store / Cloud MCP:** [Apify Store (`devpulse_labs/ofac-sanctions-kyb-radar-mcp`)](https://apify.com/devpulse_labs/ofac-sanctions-kyb-radar-mcp) · [One-Click Hosted MCP (`mcp.apify.com`)](https://mcp.apify.com/?actors=devpulse_labs/ofac-sanctions-kyb-radar-mcp) · [GitHub Source](https://github.com/allengoldon/ofac-sanctions-kyb-radar-mcp)
-> - **Need Audit-Ready White-Label HTML/PDF KYB & Regulatory Dossiers?** → [**DevSecOps & Vendor KYB Pack ($29/$59)**](https://havsoul.gumroad.com/l/devsecops-evidence-pack) ([Preview](https://allengoldon.github.io/previews/devsecops-compliance-dossier.html)) · [**US Regulatory SEC/OFAC Pack ($49/$99)**](https://havsoul.gumroad.com/l/us-regulatory-sec-federal-register-pack) ([Preview](https://allengoldon.github.io/previews/us-regulatory-sec-federal-register-dossier.html))
-> - **Get All 10+ Engineering, GEO, DevSecOps & MCP Kits (Save 60%+):** → [**DevPulse All-Access Bundle ($99 Solo / $149 Team)**](https://havsoul.gumroad.com/l/devpulse-all-access-bundle)
-> - **Enforce Automated GitHub CI/CD PR Blocking Gates:** → [**DevPulse AI-Ready PR Gate (GitHub Marketplace)**](https://github.com/marketplace/actions/devpulse-ai-ready-pr-gate)
+| ☁️ Try Hosted Cloud MCP (24×7) | ⚡ Run Zero-Install via `uvx` | 📄 White-Label PDF & Commercial Kit |
+| --- | --- | --- |
+| [**Launch on Apify Cloud MCP →**](https://mcp.apify.com/?actors=devpulse_labs/ofac-sanctions-kyb-radar-mcp)<br>[Apify Store (`devpulse_labs`)](https://apify.com/devpulse_labs/ofac-sanctions-kyb-radar-mcp) | [**Copy `.vscode/mcp.json` & `uvx` →**](#quick-start-zero-install-uvx--ide-mcp-setup)<br>[GitHub Source](https://github.com/allengoldon/ofac-sanctions-kyb-radar-mcp) | [**Preview White-Label KYB PDF (`Cmd/Ctrl+P`) →**](https://allengoldon.github.io/previews/devsecops-compliance-dossier.html)<br>[**DevSecOps & KYB Pack ($29/$59)**](https://havsoul.gumroad.com/l/devsecops-evidence-pack) · [**US Regulatory Pack ($49/$99)**](https://havsoul.gumroad.com/l/us-regulatory-sec-federal-register-pack) |
 
-Designed for B2B Know-Your-Business (KYB), trade compliance, maritime/logistics screening, fintech onboarding, and AI agent workflows that require deterministic fuzzy matching, audit-grade risk tiering, and strict Zero-PII corporate-only governance.
+> **All-Access Bundle & Automated CI/CD Gates:** [**DevPulse All-Access Bundle ($99 Solo / $149 Team · Save 60%+)**](https://havsoul.gumroad.com/l/devpulse-all-access-bundle) · [**US Regulatory Dossier Preview**](https://allengoldon.github.io/previews/us-regulatory-sec-federal-register-dossier.html) · [**DevPulse AI-Ready PR Gate (GitHub Marketplace)**](https://github.com/marketplace/actions/devpulse-ai-ready-pr-gate)
 
 ---
 
 ## Live Sample Output (Real Engine JSON + `COMPLIANCE_AUDIT_BRIEF.md`)
 
-Running `ofac-sanctions-kyb-radar-mcp` screens entities against official OFAC SDN, Consolidated Non-SDN, and Trade.gov BIS/ITAR lists with fuzzy matching and KYB escalation tiers:
+Running `ofac-sanctions-kyb-radar-mcp` screens entities against official OFAC SDN, Consolidated Non-SDN, and Trade.gov BIS/ITAR lists with Jaro-Winkler/Levenshtein fuzzy scoring and deterministic KYB escalation tiers:
 
 ```json
 {
@@ -42,28 +40,100 @@ Sample `COMPLIANCE_AUDIT_BRIEF.md` Disposition Summary:
 
 ---
 
+## Quick Start: Zero-Install `uvx` & IDE MCP Setup
+
+No third-party dependencies required (Python 3.9+ standard library only).
+
+### 1. Run Immediately via `uvx` (Zero Clone)
+
+```bash
+# Screen corporate entities against official OFAC & US Trade.gov lists
+uvx --from git+https://github.com/allengoldon/ofac-sanctions-kyb-radar-mcp \
+  ofac-sanctions-kyb-radar-mcp \
+  --entities "Aerocaribbean Airlines,Gazprom Neft,Acme Global Logistics LLC" \
+  --format markdown
+
+# Local CLI run exporting JSON + COMPLIANCE_AUDIT_BRIEF.md
+python3 -B -m src.main \
+  --entities "Aerocaribean Airlines,MAR AZUL" \
+  --sources "ofac_sdn,us_trade_csl" \
+  --format markdown \
+  --output-json ./out/kyb_screening.json \
+  --output-md ./out/COMPLIANCE_AUDIT_BRIEF.md
+```
+
+### 2. VS Code (`.vscode/mcp.json`)
+
+```json
+{
+  "servers": {
+    "ofac-sanctions-kyb-radar": {
+      "type": "stdio",
+      "command": "uvx",
+      "args": [
+        "--from",
+        "git+https://github.com/allengoldon/ofac-sanctions-kyb-radar-mcp",
+        "ofac-sanctions-kyb-radar-mcp",
+        "--mcp"
+      ]
+    }
+  }
+}
+```
+
+### 3. Claude Desktop / Cursor / Windsurf (`mcp.json`)
+
+```json
+{
+  "mcpServers": {
+    "ofac-sanctions-kyb-radar": {
+      "command": "uvx",
+      "args": [
+        "--from",
+        "git+https://github.com/allengoldon/ofac-sanctions-kyb-radar-mcp",
+        "ofac-sanctions-kyb-radar-mcp",
+        "--mcp"
+      ]
+    }
+  }
+}
+```
+
+### 4. Hosted Cloud MCP (24×7 Zero-Maintenance)
+
+- **One-Click Cloud MCP:** [`https://mcp.apify.com/?actors=devpulse_labs/ofac-sanctions-kyb-radar-mcp`](https://mcp.apify.com/?actors=devpulse_labs/ofac-sanctions-kyb-radar-mcp)
+- **Apify Store Actor:** [`https://apify.com/devpulse_labs/ofac-sanctions-kyb-radar-mcp`](https://apify.com/devpulse_labs/ofac-sanctions-kyb-radar-mcp)
+
+---
+
+## Free CLI/MCP vs. Commercial White-Label Kit ($29–$59 / $99 Bundle)
+
+| Capability | Free Open-Source CLI & MCP (MIT) | [DevSecOps & KYB Pack ($29/$59)](https://havsoul.gumroad.com/l/devsecops-evidence-pack) / [US RegTech Pack ($49/$99)](https://havsoul.gumroad.com/l/us-regulatory-sec-federal-register-pack) | [DevPulse All-Access Bundle ($99 Solo / $149 Team)](https://havsoul.gumroad.com/l/devpulse-all-access-bundle) |
+| --- | :---: | :---: | :---: |
+| Official OFAC SDN, Consolidated & BIS/ITAR fuzzy KYB screening | ✅ | ✅ | ✅ |
+| `uvx` Stdio MCP Server + Apify Cloud MCP integration | ✅ | ✅ | ✅ |
+| **White-label print/PDF KYB & Regulatory Dossiers** ([KYB Preview](https://allengoldon.github.io/previews/devsecops-compliance-dossier.html) · [RegTech Preview](https://allengoldon.github.io/previews/us-regulatory-sec-federal-register-dossier.html)) | — | ✅ | ✅ |
+| **40-Question SOC 2 / Vendor KYB Bank + SEC EDGAR & Federal Register RegTech CLI** | — | ✅ | ✅ |
+| **Zero-PII Audit Evidence Archive + Apify MCP Bridge Scripts** | — | ✅ | ✅ |
+| **All 10+ DevSecOps, RegTech, AI FinOps, GEO/SEO & MCP Starter Kits (Save 60%+)** | — | — | ✅ |
+| **Pricing Model** | Free (MIT) / Pay-Per-Event on Apify | **One-time purchase (Zero SaaS lock-in)** | **One-time purchase (All future v1.x updates)** |
+
+---
+
 ## Key Capabilities
 
 - **100% Official Free Public Lists (Zero API Keys, Zero Scraping):**
   - **US Treasury OFAC SDN (`ofac_sdn`):** `https://www.treasury.gov/ofac/downloads/sdn.csv` + `alt.csv` aliases.
   - **US Treasury OFAC Consolidated Non-SDN (`ofac_cons`):** `https://sanctionslistservice.ofac.treas.gov/api/PublicationPreview/exports/CONS_PRIM.CSV` + `CONS_ALT.CSV` (SSI, CMIC, CAPTA, NS-MBS, PLC).
   - **US Trade.gov Consolidated Screening List (`us_trade_csl`):** `https://data.trade.gov/downloadable_consolidated_screening_list/v1/consolidated.csv` (BIS Entity List, Denied Persons List, Unverified List, Military End User List, State Dept ITAR Debarred, Nonproliferation Sanctions).
-- **Exact + Fuzzy Entity Matching (Jaro-Winkler & Levenshtein):**
-  - Unicode accent folding, corporate legal-suffix normalization (`LLC`, `Inc.`, `Ltd.`, `PJSC`, `GmbH`, `S.A.`, etc.), inverted token/trigram candidate indexing, and transparent `composite_score`, `jaro_winkler_score`, `levenshtein_score`, and `token_overlap_score` metrics.
-- **KYB Risk Tiering & Escalation Actions:**
-  - `CRITICAL` (`BLOCK_AND_ESCALATE_MLRO`), `HIGH` (`HOLD_ENHANCED_DUE_DILIGENCE`), `MEDIUM` (`MANUAL_COMPLIANCE_REVIEW`), `LOW` (`LOG_AND_MONITOR`), `CLEAR` (`PROCEED_STANDARD_KYB`).
-- **Audit-Ready `COMPLIANCE_AUDIT_BRIEF.md`:**
-  - Generates a structured Markdown compliance audit report alongside Apify Dataset items and `OUTPUT` JSON summary.
-- **Strict Zero-PII Corporate/Vessel KYB Policy:**
-  - Excludes `individual` records and rows with personal DOB/POB/citizenship metadata by default; scrubs emails, telephone numbers, and DOB/POB/passport snippets from remarks and addresses.
-- **SSRF-Hardened Networking:**
-  - Enforces HTTPS-only connections to allowlisted official `.gov` / official OFAC S3 publication hosts, blocks private/loopback/link-local/metadata IP resolutions, validates every HTTP redirect destination, and caps response sizes.
-- **Exact Micro-USD PPE Ledger:**
-  - Supports Apify Pay-Per-Event (PPE) billing with `math.isfinite()` protection for Unlimited platform runs and graceful soft-stopping under finite budget caps.
+- **Exact + Fuzzy Entity Matching (Jaro-Winkler & Levenshtein):** Unicode accent folding, corporate legal-suffix normalization (`LLC`, `Inc.`, `Ltd.`, `PJSC`, `GmbH`, `S.A.`), inverted token/trigram candidate indexing, and transparent `composite_score`, `jaro_winkler_score`, `levenshtein_score`, and `token_overlap_score` metrics.
+- **KYB Risk Tiering & Escalation Actions:** `CRITICAL` (`BLOCK_AND_ESCALATE_MLRO`), `HIGH` (`HOLD_ENHANCED_DUE_DILIGENCE`), `MEDIUM` (`MANUAL_COMPLIANCE_REVIEW`), `LOW` (`LOG_AND_MONITOR`), `CLEAR` (`PROCEED_STANDARD_KYB`).
+- **Strict Zero-PII Corporate/Vessel KYB Policy:** Excludes `individual` records and personal DOB/POB/citizenship metadata by default; scrubs emails, telephone numbers, and personal snippets from remarks and addresses.
+- **SSRF-Hardened Networking:** Enforces HTTPS-only connections to allowlisted official `.gov` / OFAC publication hosts, blocks private/loopback/link-local/metadata IP resolutions, validates every redirect hop, and caps response sizes.
 
 ---
 
-## Pay-Per-Event (PPE) Pricing
+## Pay-Per-Event (PPE) Pricing & Input Configuration
 
 | Event Name | Description | Unit Price (USD) |
 | --- | --- | ---: |
@@ -73,86 +143,38 @@ Sample `COMPLIANCE_AUDIT_BRIEF.md` Disposition Summary:
 
 Example batch run (3 official lists synced + 10 corporate entities screened): `$0.005 + 3 × $0.010 + 10 × $0.004 = $0.075`.
 
----
-
-## Input Configuration
-
 | Field | Type | Default | Description |
 | --- | --- | --- | --- |
 | `entities` | stringList | `["Aerocaribbean Airlines", "Gazprom Neft", "Acme Global Logistics LLC"]` | Corporate, vessel, or aircraft names to screen. |
-| `sources` | stringList | `["ofac_sdn", "ofac_cons", "us_trade_csl"]` | Official lists to synchronize (`ofac_sdn`, `ofac_cons`, `us_trade_csl`). |
-| `entityTypes` | stringList | `["entity", "vessel", "aircraft"]` | Non-individual KYB entity types allowed in index (`entity`, `vessel`, `aircraft`). |
+| `sources` | stringList | `["ofac_sdn", "ofac_cons", "us_trade_csl"]` | Official lists to synchronize. |
+| `entityTypes` | stringList | `["entity", "vessel", "aircraft"]` | Non-individual KYB entity types allowed in index. |
 | `includeAliases` | boolean | `true` | Also fetch official OFAC `ALT.CSV` / `CONS_ALT.CSV` alias feeds. |
-| `countries` | stringList | `[]` | Optional country or vessel-flag filter (e.g., `Russia`, `Cuba`, `Iran`). |
-| `programs` | stringList | `[]` | Optional sanctions program filter (e.g., `RUSSIA-EO14024`, `CUBA`, `BIS_EL`). |
+| `countries` / `programs` | stringList | `[]` | Optional country/vessel-flag or sanctions program filters (`RUSSIA-EO14024`, `CUBA`, `BIS_EL`). |
 | `minSimilarityPct` | integer | `82` | Minimum composite similarity threshold (`50`–`100`%). |
 | `maxMatchesPerEntity` | integer | `10` | Maximum ranked matches returned per entity (`1`–`50`). |
 | `includeClearInDataset` | boolean | `true` | Emit a `CLEAR` disposition row to Dataset when an entity has zero hits. |
 | `maxBudgetCents` | integer | `0` | Optional soft budget cap in USD cents (`0` inherits Apify spending limit). |
 
----
+### Exposed MCP Tools & Resources
 
-## Output Artifacts
-
-1. **Dataset (`items`):** Ranked KYB hit records (and optional `CLEAR` disposition items) with `queried_entity`, `risk_tier`, `recommended_action`, `composite_score`, `match_type`, `jaro_winkler_score`, `levenshtein_score`, `matched_name`, `matched_on`, `list_code`, `source_name`, `entity_id`, `entity_type`, `programs`, `country`, vessel fields, and `official_url`.
-2. **Key-Value Store `OUTPUT`:** Full JSON screening summary with per-source sync telemetry, `risk_breakdown`, exact micro-USD `billing` breakdown, and `entity_results`.
-3. **Key-Value Store `COMPLIANCE_AUDIT_BRIEF.md`:** Executive Markdown KYB compliance audit brief with source coverage table, entity disposition matrix, and detailed hit evidence cards.
+- **Tools:** `screen_entities`, `generate_compliance_audit_brief`, `list_supported_sources`
+- **Resources:** `sanctions-kyb://sources`, `sanctions-kyb://pricing`
+- **Output Artifacts:** Apify Dataset (`items`), Key-Value Store `OUTPUT`, Key-Value Store `COMPLIANCE_AUDIT_BRIEF.md`.
 
 ---
 
-## Local CLI Usage
+## Integrated DevSecOps & Vendor KYB Security Radar Matrix
 
-No third-party dependencies are required for local CLI or MCP mode (Python 3.9+ standard library only).
+Combine `ofac-sanctions-kyb-radar-mcp` with the rest of the DevPulse DevSecOps & KYB cluster for full-stack vendor, container, CVE, and perimeter due diligence:
 
-```bash
-# Screen entities against live official OFAC & US Trade.gov lists (JSON output)
-python3 -B -m src.main \
-  --entities "Aerocaribbean Airlines,Gazprom Neft,Acme Global Logistics LLC" \
-  --min-similarity 0.82
-
-# Generate COMPLIANCE_AUDIT_BRIEF.md and JSON audit report
-python3 -B -m src.main \
-  --entities "Aerocaribean Airlines,MAR AZUL" \
-  --sources "ofac_sdn,us_trade_csl" \
-  --format markdown \
-  --output-json ./out/kyb_screening.json \
-  --output-md ./out/COMPLIANCE_AUDIT_BRIEF.md
-```
-
----
-
-## MCP Server Integration (JSON-RPC 2.0 over stdio)
-
-Start the MCP server directly:
-
-```bash
-python3 -B -m src.main --mcp
-```
-
-Example MCP client configuration (Claude Desktop / Cursor / Windsurf):
-
-```json
-{
-  "mcpServers": {
-    "ofac-sanctions-kyb-radar": {
-      "command": "python3",
-      "args": ["-B", "-m", "src.main", "--mcp"],
-      "cwd": "/path/to/ofac-sanctions-kyb-radar-mcp"
-    }
-  }
-}
-```
-
-### Exposed MCP Tools
-
-- `screen_entities`: Screens corporate/vessel/aircraft entities against live official OFAC & US Trade.gov lists and returns risk-tiered JSON + PPE telemetry.
-- `generate_compliance_audit_brief`: Screens entities and generates an audit-ready `COMPLIANCE_AUDIT_BRIEF.md` report.
-- `list_supported_sources`: Returns official endpoint metadata, coverage, and Zero-PII KYB policy.
-
-### Exposed MCP Resources
-
-- `sanctions-kyb://sources`: JSON catalog of supported official sanctions & trade lists.
-- `sanctions-kyb://pricing`: JSON Pay-Per-Event pricing schedule.
+| Tool / Pack | Focus Area | Links |
+| --- | --- | --- |
+| **`container-image-osv-dockerhub-radar-mcp`** | Docker Hub multi-arch tags, `:latest` digest drift, Dockerfile & SBOM OSV/KEV | [GitHub](https://github.com/allengoldon/container-image-osv-dockerhub-radar-mcp) · [Hosted MCP](https://mcp.apify.com/?actors=devpulse_labs/container-image-osv-dockerhub-radar-mcp) |
+| **`cisa-kev-nvd-radar-mcp`** | CISA KEV active exploits, ransomware linkage, CVSS/SSVC & BOD SLAs | [GitHub](https://github.com/allengoldon/cisa-kev-nvd-radar-mcp) · [Hosted MCP](https://mcp.apify.com/?actors=devpulse_labs/cisa-kev-nvd-radar-mcp) |
+| **`package-supply-chain-intel-mcp`** | npm & PyPI dependency OSV CVEs, bus factor, licenses & download velocity | [GitHub](https://github.com/allengoldon/package-supply-chain-intel-mcp) · [Hosted MCP](https://mcp.apify.com/?actors=devpulse_labs/package-supply-chain-intel-mcp) |
+| **`domain-tls-dns-security-mcp`** | Perimeter TLS/SSL certs, SPF/DMARC/DKIM/CAA DNS & HTTP headers | [GitHub](https://github.com/allengoldon/domain-tls-dns-security-mcp) · [Hosted MCP](https://mcp.apify.com/?actors=devpulse_labs/domain-tls-dns-security-mcp) |
+| **`devpulse-ai-ready-pr-gate`** | Free GitHub Action enforcing Dockerfile, OpenAPI, CSP/HSTS & SARIF gates | [GitHub Marketplace](https://github.com/marketplace/actions/devpulse-ai-ready-pr-gate) · [Source](https://github.com/allengoldon/devpulse-ai-ready-pr-gate) |
+| **`DevSecOps & Vendor KYB Evidence Pack`** | Printable white-label HTML/PDF dossiers + 40-question SOC 2 / KYB pack ($29/$59) | [Live Preview](https://allengoldon.github.io/previews/devsecops-compliance-dossier.html) · [Buy on Gumroad](https://havsoul.gumroad.com/l/devsecops-evidence-pack) |
 
 ---
 
@@ -166,7 +188,7 @@ python3 -B -m unittest discover -s tests -v
 
 ## Upgrade to Production Automation, White-Label Packs & 24×7 Hosted MCP
 
-- **Vertical Toolkit:** [**DevSecOps & Vendor KYB Evidence Pack ($29 Solo / $59 Team)**](https://havsoul.gumroad.com/l/devsecops-evidence-pack) — Includes printable White-Label HTML/PDF compliance reports ([**Live Interactive Preview**](https://allengoldon.github.io/previews/devsecops-compliance-dossier.html) — press `Cmd/Ctrl+P` in browser to test white-label PDF export), a 40-question SOC 2 / vendor KYB answer bank, and Apify MCP bridge scripts.
+- **Vertical Toolkits:** [**DevSecOps & Vendor KYB Evidence Pack ($29 Solo / $59 Team)**](https://havsoul.gumroad.com/l/devsecops-evidence-pack) ([**Live Interactive Preview**](https://allengoldon.github.io/previews/devsecops-compliance-dossier.html) — press `Cmd/Ctrl+P` in browser to test white-label PDF export) and [**US Regulatory SEC/OFAC Pack ($49/$99)**](https://havsoul.gumroad.com/l/us-regulatory-sec-federal-register-pack) ([**RegTech Dossier Preview**](https://allengoldon.github.io/previews/us-regulatory-sec-federal-register-dossier.html)).
 - **Full 10-in-1 Engineering, FinOps, GEO & DevSecOps Suite (Save 60%+):** Unlock the [**DevPulse All-Access Bundle ($99 Solo / $149 Team)**](https://havsoul.gumroad.com/l/devpulse-all-access-bundle).
-- **Automated GitHub CI/CD PR Blocking Gate:** Enforce OpenAPI diffs, security headers, `llms.txt`, and SSRF checks on every PR with [**DevPulse AI-Ready PR Gate (GitHub Marketplace)**](https://github.com/marketplace/actions/devpulse-ai-ready-pr-gate).
+- **Automated GitHub CI/CD PR Blocking Gate:** Enforce OpenAPI diffs, security headers, `llms.txt`, and SSRF checks on every PR with [**DevPulse AI-Ready PR Gate (GitHub Marketplace)**](https://github.com/marketplace/actions/devpulse-ai-ready-pr-gate) ([Source](https://github.com/allengoldon/devpulse-ai-ready-pr-gate)).
 - **24×7 Hosted Cloud MCP & Apify Store:** Run zero-config scheduled jobs on [Apify Store (`devpulse_labs/ofac-sanctions-kyb-radar-mcp`)](https://apify.com/devpulse_labs/ofac-sanctions-kyb-radar-mcp) or wire Claude Desktop, Cursor, and Windsurf directly to [`https://mcp.apify.com/?actors=devpulse_labs/ofac-sanctions-kyb-radar-mcp`](https://mcp.apify.com/?actors=devpulse_labs/ofac-sanctions-kyb-radar-mcp) · [GitHub Source](https://github.com/allengoldon/ofac-sanctions-kyb-radar-mcp).

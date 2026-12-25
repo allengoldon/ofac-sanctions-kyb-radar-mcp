@@ -1,27 +1,53 @@
 [build-system]
-requires = ["setuptools>=61.0"]
+requires = ["setuptools>=68.0", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "ofac-sanctions-kyb-radar-mcp"
 version = "0.1.0"
-description = "OFAC SDN, Non-SDN Consolidated, and Trade.gov CSL sanctions and trade compliance KYB screening CLI and JSON-RPC 2.0 MCP server."
+description = "Zero-config OFAC SDN, Consolidated Non-SDN & US Trade.gov BIS Sanctions KYB Screening Radar MCP with fuzzy Jaro-Winkler/Levenshtein matching and COMPLIANCE_AUDIT_BRIEF.md generation."
 readme = "README.md"
 requires-python = ">=3.9"
-authors = [{name = "DevPulse Labs"}]
-keywords = ["mcp", "model-context-protocol", "ofac", "sanctions", "kyb", "trade-compliance", "apify"]
+license = {text = "MIT"}
+authors = [
+  {name = "DevPulse Labs"}
+]
+keywords = [
+  "ofac",
+  "sanctions",
+  "kyb",
+  "compliance",
+  "trade-compliance",
+  "bis-entity-list",
+  "regtech",
+  "mcp",
+  "apify"
+]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: Developers",
+  "Intended Audience :: Financial and Insurance Industry",
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.9",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Topic :: Security"
+]
 dependencies = []
 
 [project.optional-dependencies]
-apify = ["apify>=2.0.0,<5.0.0"]
+apify = ["apify>=2.0.0,<4.0.0"]
 
 [project.urls]
-Homepage = "https://apify.com/devpulse_labs/ofac-sanctions-kyb-radar-mcp"
+Homepage = "https://github.com/allengoldon/ofac-sanctions-kyb-radar-mcp"
 Repository = "https://github.com/allengoldon/ofac-sanctions-kyb-radar-mcp"
+Issues = "https://github.com/allengoldon/ofac-sanctions-kyb-radar-mcp/issues"
+Catalog = "https://apify.com/devpulse_labs"
 
 [project.scripts]
 ofac-sanctions-kyb-radar-mcp = "src.main:main"
-ofac-sanctions-kyb-radar-mcp-server = "src.mcp_server:run_mcp_stdio"
 
 [tool.setuptools.packages.find]
 where = ["."]
