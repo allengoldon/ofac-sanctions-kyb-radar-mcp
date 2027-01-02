@@ -1,5 +1,7 @@
 # OFAC Sanctions & Global Trade Compliance KYB Radar MCP
 
+[![MCP Registry](https://img.shields.io/badge/MCP_Registry-io.github.allengoldon%2Fofac--sanctions--kyb--radar--mcp-0ea5e9)](https://github.com/allengoldon/ofac-sanctions-kyb-radar-mcp) [![Glama MCP](https://img.shields.io/badge/Glama-MCP_Ready-10b981)](https://glama.ai/mcp/servers) [![Cline Install](https://img.shields.io/badge/Cline-llms--install.md-6366f1)](./llms-install.md) [![Hosted HTTP MCP](https://img.shields.io/badge/Apify_Standby-%2Fmcp_Streamable_HTTP-f59e0b)](https://mcp.apify.com/?actors=devpulse_labs/ofac-sanctions-kyb-radar-mcp) [![License: MIT](https://img.shields.io/badge/License-MIT-slate)](./LICENSE)
+
 **Screen corporate, vessel, and aircraft entities against official US Treasury OFAC SDN, Non-SDN Consolidated, and Trade.gov BIS/ITAR lists with fuzzy matching and Zero-PII governance — zero API keys, zero scraping.**
 
 | ☁️ Try Hosted Cloud MCP (24×7) | ⚡ Run Zero-Install via `uvx` | 📄 White-Label PDF & Commercial Kit |
@@ -62,7 +64,17 @@ python3 -B -m src.main \
   --output-md ./out/COMPLIANCE_AUDIT_BRIEF.md
 ```
 
-### 2. VS Code (`.vscode/mcp.json`)
+### 2. Claude Code CLI (One-Command Setup — Local `uvx` or Hosted HTTP)
+
+```bash
+# Option A: Zero-clone local stdio via uvx (no API key required)
+claude mcp add ofac-sanctions-kyb-radar -- uvx --from git+https://github.com/allengoldon/ofac-sanctions-kyb-radar-mcp ofac-sanctions-kyb-radar-mcp --mcp
+
+# Option B: Direct Apify Hosted Streamable HTTP MCP (24x7 Standby)
+claude mcp add --transport http ofac-sanctions-kyb-radar "https://mcp.apify.com/?actors=devpulse_labs/ofac-sanctions-kyb-radar-mcp"
+```
+
+### 3. VS Code (`.vscode/mcp.json`)
 
 ```json
 {
@@ -81,7 +93,9 @@ python3 -B -m src.main \
 }
 ```
 
-### 3. Claude Desktop / Cursor / Windsurf (`mcp.json`)
+### 4. Claude Desktop, Cursor, Windsurf & Cline (`mcpServers`)
+
+Paste into **`claude_desktop_config.json`** (Claude Desktop), **`.cursor/mcp.json`** (Cursor), **`~/.codeium/windsurf/mcp_config.json`** (Windsurf), or **`cline_mcp_settings.json`** (Cline — see also AI auto-install guide [`llms-install.md`](./llms-install.md)):
 
 ```json
 {
@@ -99,11 +113,12 @@ python3 -B -m src.main \
 }
 ```
 
-### 4. Hosted Cloud MCP (24×7 Zero-Maintenance)
+### 5. Hosted Streamable JSON-RPC 2.0 HTTP Mode (`/mcp` & `/healthz`)
 
-- **One-Click Cloud MCP:** [`https://mcp.apify.com/?actors=devpulse_labs/ofac-sanctions-kyb-radar-mcp`](https://mcp.apify.com/?actors=devpulse_labs/ofac-sanctions-kyb-radar-mcp)
+- **One-Click Cloud MCP (Apify Standby / Smithery Direct-Connect):** [`https://mcp.apify.com/?actors=devpulse_labs/ofac-sanctions-kyb-radar-mcp`](https://mcp.apify.com/?actors=devpulse_labs/ofac-sanctions-kyb-radar-mcp)
 - **Apify Store Actor:** [`https://apify.com/devpulse_labs/ofac-sanctions-kyb-radar-mcp`](https://apify.com/devpulse_labs/ofac-sanctions-kyb-radar-mcp)
-
+- **Local Self-Hosted HTTP MCP:** `python3 -B -m src.main --mcp-http --http-host 127.0.0.1 --http-port 8080`
+- **Cline AI Agent Auto-Install Spec & 400×400 Marketplace Icon:** [`llms-install.md`](./llms-install.md) · [`assets/icon-400.png`](./assets/icon-400.png)
 ---
 
 ## Free CLI/MCP vs. Commercial White-Label Kit ($29–$59 / $99 Bundle)
